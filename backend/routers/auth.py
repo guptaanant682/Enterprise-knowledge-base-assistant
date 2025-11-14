@@ -101,6 +101,29 @@ async def get_current_user_info(current_user: User = Depends(get_current_user)):
     """Get current user information"""
     return current_user
 
+@router.put("/me/department")
+async def update_user_department(
+    department: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Update current user's department"""
+    try:
+        current_user.department = department
+        db.commit()
+        db.refresh(current_user)
+        
+        return {
+            "message": "Department updated successfully",
+            "user": current_user
+        }
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to update department: {str(e)}"
+        )
+
 @router.post("/logout")
 async def logout():
     """Logout (client-side token removal)"""

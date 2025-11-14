@@ -4,6 +4,8 @@ import { useAuth } from '../contexts/AuthContext'
 import { Send, Loader2, User, Bot, FileText, Clock } from 'lucide-react'
 import axios from '../api/axios'
 import toast from 'react-hot-toast'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 
 const Chat = () => {
   const [messages, setMessages] = useState([])
@@ -181,16 +183,31 @@ const Chat = () => {
                     </div>
                     <div className={`flex flex-col ${message.sender === 'user' ? 'items-end' : 'items-start'}`}>
                       <div className={`chat-message ${message.sender}`}>
-                        <p className="text-sm whitespace-pre-wrap">{message.message}</p>
+                        {message.sender === 'user' ? (
+                          <p className="text-sm whitespace-pre-wrap">{message.message}</p>
+                        ) : (
+                          <div className="prose prose-sm max-w-none prose-headings:font-semibold prose-a:text-primary-600 prose-a:no-underline hover:prose-a:underline prose-strong:text-gray-900 prose-code:text-primary-600 prose-code:bg-primary-50 prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-pre:bg-gray-900 prose-pre:text-gray-100">
+                            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                              {message.message || message.response}
+                            </ReactMarkdown>
+                          </div>
+                        )}
                         {message.sources && message.sources.length > 0 && (
                           <div className="mt-3 pt-3 border-t border-gray-200">
                             <p className="text-xs font-medium text-gray-600 mb-2">Sources:</p>
                             <div className="space-y-1">
                               {message.sources.map((source, index) => (
-                                <div key={index} className="text-xs text-gray-500 flex items-center">
-                                  <FileText className="w-3 h-3 mr-1" />
-                                  <span>{source.title}</span>
-                                </div>
+                                <a
+                                  key={`${source.id}-${index}`}
+                                  href={source.id ? `${axios.defaults.baseURL}/api/knowledge/documents/${source.id}/download` : '#'}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-xs text-primary-600 hover:text-primary-800 flex items-center hover:underline cursor-pointer"
+                                  title={`View/Download: ${source.filename || source.title}`}
+                                >
+                                  <FileText className="w-3 h-3 mr-1 flex-shrink-0" />
+                                  <span className="truncate">{source.title}</span>
+                                </a>
                               ))}
                             </div>
                           </div>

@@ -1,15 +1,20 @@
 import React, { useState, useEffect } from 'react'
-import { Search, Upload, FileText, Download, Eye, Trash2, Filter } from 'lucide-react'
+import { Search, Upload, FileText, Download, Eye, Trash2, Filter, Share2 } from 'lucide-react'
 import axios from '../api/axios'
 import toast from 'react-hot-toast'
+import ShareModal from '../components/ShareModal'
 
 const KnowledgeBase = () => {
   const [documents, setDocuments] = useState([])
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('all')
+  const [selectedView, setSelectedView] = useState('my') // my, shared, all
+  const [selectedVisibility, setSelectedVisibility] = useState('private') // private, shared, public
   const [loading, setLoading] = useState(true)
   const [uploading, setUploading] = useState(false)
   const [activeTab, setActiveTab] = useState('browse')
+  const [shareModalOpen, setShareModalOpen] = useState(false)
+  const [selectedDocument, setSelectedDocument] = useState(null)
 
   const categories = [
     { value: 'all', label: 'All Documents' },
@@ -20,13 +25,19 @@ const KnowledgeBase = () => {
     { value: 'other', label: 'Other' }
   ]
 
+  const views = [
+    { value: 'my', label: 'My Documents', description: 'Documents you uploaded' },
+    { value: 'shared', label: 'Shared with Me', description: 'Documents others shared' },
+    { value: 'all', label: 'All Documents', description: 'All accessible documents' }
+  ]
+
   useEffect(() => {
     fetchDocuments()
-  }, [])
+  }, [selectedView])
 
   const fetchDocuments = async () => {
     try {
-      const response = await axios.get('/api/knowledge/documents')
+      const response = await axios.get(`/api/knowledge/documents?view=${selectedView}`)
       setDocuments(response.data)
     } catch (error) {
       console.error('Error fetching documents:', error)
@@ -42,10 +53,13 @@ const KnowledgeBase = () => {
 
     setUploading(true)
     const formData = new FormData()
-    
+
     files.forEach(file => {
       formData.append('files', file)
     })
+
+    // Add visibility setting
+    formData.append('visibility', selectedVisibility)
 
     try {
       await axios.post('/api/knowledge/upload', formData, {
@@ -53,8 +67,8 @@ const KnowledgeBase = () => {
           'Content-Type': 'multipart/form-data'
         }
       })
-      
-      toast.success(`${files.length} file(s) uploaded successfully`)
+
+      toast.success(`${files.length} file(s) uploaded successfully as ${selectedVisibility}`)
       fetchDocuments()
       event.target.value = '' // Reset file input
     } catch (error) {
@@ -76,6 +90,17 @@ const KnowledgeBase = () => {
       console.error('Error deleting document:', error)
       toast.error('Failed to delete document')
     }
+  }
+
+  const handleOpenShareModal = (doc) => {
+    setSelectedDocument(doc)
+    setShareModalOpen(true)
+  }
+
+  const handleCloseShareModal = () => {
+    setShareModalOpen(false)
+    setSelectedDocument(null)
+    fetchDocuments() // Refresh to show any changes
   }
 
   const handleSearch = async () => {
@@ -187,7 +212,54 @@ const KnowledgeBase = () => {
       )}
 
       {activeTab === 'upload' && (
-        <div className="mb-6">
+        <div className="mb-6 space-y-6">
+          {/* Visibility Selector */}
+          <div className="bg-white rounded-lg shadow p-6">
+            <h3 className="text-sm font-medium text-gray-900 mb-4">Document Visibility</h3>
+            <div className="space-y-3">
+              <label className="flex items-start cursor-pointer">
+                <input
+                  type="radio"
+                  value="private"
+                  checked={selectedVisibility === 'private'}
+                  onChange={(e) => setSelectedVisibility(e.target.value)}
+                  className="mt-1 h-4 w-4 text-primary-600 focus:ring-primary-500"
+                />
+                <div className="ml-3">
+                  <span className="block text-sm font-medium text-gray-900">🔒 Private</span>
+                  <span className="block text-xs text-gray-500">Only you can see this document</span>
+                </div>
+              </label>
+              <label className="flex items-start cursor-pointer">
+                <input
+                  type="radio"
+                  value="shared"
+                  checked={selectedVisibility === 'shared'}
+                  onChange={(e) => setSelectedVisibility(e.target.value)}
+                  className="mt-1 h-4 w-4 text-primary-600 focus:ring-primary-500"
+                />
+                <div className="ml-3">
+                  <span className="block text-sm font-medium text-gray-900">👥 Shared</span>
+                  <span className="block text-xs text-gray-500">All company users can access</span>
+                </div>
+              </label>
+              <label className="flex items-start cursor-pointer">
+                <input
+                  type="radio"
+                  value="public"
+                  checked={selectedVisibility === 'public'}
+                  onChange={(e) => setSelectedVisibility(e.target.value)}
+                  className="mt-1 h-4 w-4 text-primary-600 focus:ring-primary-500"
+                />
+                <div className="ml-3">
+                  <span className="block text-sm font-medium text-gray-900">🌐 Public</span>
+                  <span className="block text-xs text-gray-500">Everyone can access this document</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          {/* Upload Area */}
           <div className="border-2 border-dashed border-gray-300 rounded-lg p-12 text-center">
             <Upload className="h-12 w-12 text-gray-400 mx-auto mb-4" />
             <h3 className="text-lg font-medium text-gray-900 mb-2">Upload Documents</h3>
@@ -206,8 +278,8 @@ const KnowledgeBase = () => {
             <label
               htmlFor="file-upload"
               className={`inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white ${
-                uploading 
-                  ? 'bg-gray-400 cursor-not-allowed' 
+                uploading
+                  ? 'bg-gray-400 cursor-not-allowed'
                   : 'bg-primary-600 hover:bg-primary-700 cursor-pointer'
               }`}
             >
@@ -215,6 +287,9 @@ const KnowledgeBase = () => {
             </label>
             <p className="text-xs text-gray-500 mt-2">
               Supported formats: PDF, DOC, DOCX, TXT, MD
+            </p>
+            <p className="text-xs font-medium text-primary-600 mt-2">
+              Will upload as: {selectedVisibility === 'private' ? '🔒 Private' : selectedVisibility === 'shared' ? '👥 Shared' : '🌐 Public'}
             </p>
           </div>
         </div>
@@ -224,6 +299,18 @@ const KnowledgeBase = () => {
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center space-x-4">
           <Filter className="h-5 w-5 text-gray-400" />
+          <select
+            value={selectedView}
+            onChange={(e) => setSelectedView(e.target.value)}
+            className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 font-medium"
+          >
+            {views.map(view => (
+              <option key={view.value} value={view.value}>
+                {view.label}
+              </option>
+            ))}
+          </select>
+          <div className="h-6 w-px bg-gray-300"></div>
           <select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
@@ -276,11 +363,18 @@ const KnowledgeBase = () => {
                 </div>
                 <div className="flex space-x-1">
                   <button
-                    onClick={() => window.open(doc.url, '_blank')}
+                    onClick={() => window.open(`${axios.defaults.baseURL}/api/knowledge/documents/${doc.id}/download`, '_blank')}
                     className="p-1 text-gray-400 hover:text-gray-600"
                     title="View"
                   >
                     <Eye className="h-4 w-4" />
+                  </button>
+                  <button
+                    onClick={() => handleOpenShareModal(doc)}
+                    className="p-1 text-gray-400 hover:text-primary-600"
+                    title="Share"
+                  >
+                    <Share2 className="h-4 w-4" />
                   </button>
                   <button
                     onClick={() => handleDeleteDocument(doc.id)}
@@ -296,14 +390,48 @@ const KnowledgeBase = () => {
                 {doc.summary || 'No summary available'}
               </p>
               
+              {/* Uploader Information */}
+              {doc.uploader_name && (
+                <div className="mb-3 p-2 bg-gray-50 rounded-md">
+                  <p className="text-xs text-gray-600">
+                    <span className="font-medium">Uploaded by:</span> {doc.uploader_name}
+                  </p>
+                  {doc.uploader_department && (
+                    <p className="text-xs text-gray-500">
+                      <span className="font-medium">Department:</span> {doc.uploader_department}
+                    </p>
+                  )}
+                </div>
+              )}
+              
               <div className="flex items-center justify-between text-xs text-gray-500">
                 <span>{formatFileSize(doc.file_size)}</span>
                 <span>{formatDate(doc.created_at)}</span>
+              </div>
+              
+              {/* Visibility Badge */}
+              <div className="mt-2">
+                <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
+                  doc.visibility === 'private' ? 'bg-red-100 text-red-800' :
+                  doc.visibility === 'public' ? 'bg-green-100 text-green-800' :
+                  'bg-blue-100 text-blue-800'
+                }`}>
+                  {doc.visibility === 'private' ? '🔒 Private' :
+                   doc.visibility === 'public' ? '🌐 Public' :
+                   '👥 Shared'}
+                </span>
               </div>
             </div>
           ))}
         </div>
       )}
+
+      {/* Share Modal */}
+      <ShareModal
+        isOpen={shareModalOpen}
+        onClose={handleCloseShareModal}
+        document={selectedDocument}
+      />
     </div>
   )
 }

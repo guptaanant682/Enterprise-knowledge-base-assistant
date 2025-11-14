@@ -27,10 +27,12 @@ async def send_message(
         ai_service = AIService()
         knowledge_service = KnowledgeService(db)
         
-        # Search for relevant documents
+        # Search for relevant documents (with department filtering for non-admin users)
+        department_filter = None if current_user.role == "admin" else current_user.department
         relevant_docs = await knowledge_service.search_documents(
             message_data.message,
-            limit=5
+            limit=10,
+            department_filter=department_filter
         )
         
         # Generate AI response

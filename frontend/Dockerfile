@@ -15,11 +15,14 @@ COPY . .
 # Build the application
 RUN npm run build
 
+# Copy serve configuration to dist
+COPY serve.json dist/
+
 # Install serve to run the application
 RUN npm install -g serve
 
 # Expose port
 EXPOSE 3000
 
-# Command to run the application
-CMD ["serve", "-s", "dist", "-l", "3000"]
+# Command to run the application with configuration
+CMD ["serve", "-s", "dist", "-l", "3000", "--config", "serve.json"]

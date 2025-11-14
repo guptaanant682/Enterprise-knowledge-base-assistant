@@ -1,49 +1,81 @@
 # 🚀 Enterprise Knowledge Assistant
 
-> **AI-Powered Internal Assistant** - Ask questions, get intelligent answers from your enterprise knowledge base with RAG (Retrieval-Augmented Generation)
+> **AI-Powered Internal Knowledge Management System** - Intelligent Q&A platform powered by RAG (Retrieval-Augmented Generation) technology. Upload your enterprise documents and get instant, context-aware answers from your own knowledge base.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Docker](https://img.shields.io/badge/Docker-Ready-blue.svg)](https://www.docker.com/)
-[![AI Models](https://img.shields.io/badge/AI-GPT4%20%7C%20Claude%20%7C%20Llama-green.svg)](https://github.com)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-green.svg)](https://fastapi.tiangolo.com/)
 [![React](https://img.shields.io/badge/React-18-blue.svg)](https://reactjs.org/)
+[![Python](https://img.shields.io/badge/Python-3.11-blue.svg)](https://www.python.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-blue.svg)](https://www.postgresql.org/)
 
 ---
 
 ## ✨ Features
 
-- 🤖 **AI-Powered Q&A** - Natural language queries with contextual understanding
-- 📚 **Knowledge Base Management** - Upload and manage enterprise documents (PDF, DOCX, TXT, MD)
-- 🔍 **RAG (Retrieval-Augmented Generation)** - Accurate, context-aware responses
-- 🔄 **Cascade AI Fallback** - Automatically tries multiple AI providers for 100% uptime
-- 👥 **Role-Based Access Control** - Admin and user roles with department-based permissions
-- 🔐 **Google OAuth** - Easy login with Google accounts
-- ⚡ **Real-time Chat** - WebSocket-powered instant messaging
-- 📊 **Admin Dashboard** - Analytics, user management, and content moderation
-- 🐳 **Docker Ready** - One-command deployment
+### Core Capabilities
+- 🤖 **AI-Powered Q&A** - Natural language processing with contextual understanding using multiple AI providers
+- 📚 **Knowledge Base Management** - Upload and organize enterprise documents (PDF, DOCX, TXT, MD)
+- 🔍 **RAG Technology** - Retrieval-Augmented Generation for accurate, context-aware responses with source citations
+- 🔄 **Intelligent AI Fallback** - Automatic provider switching between OpenAI, Anthropic, OpenRouter, and Groq for maximum reliability
+- 🔐 **Dual Authentication** - Email/password and Google OAuth 2.0 integration
+- ⚡ **Real-time Communication** - WebSocket-powered instant messaging and typing indicators
+
+### Advanced Features
+- 👥 **Role-Based Access Control** - Admin and user roles with granular permissions
+- 🏢 **Department Isolation** - Secure data segregation by department
+- 📊 **Admin Dashboard** - Comprehensive analytics, user management, and system monitoring
+- 📁 **Document Sharing** - Flexible sharing controls with private, shared, and public visibility options
+- 🎯 **Smart Categorization** - Automatic document classification (policy, procedure, manual, guide)
+- 🔒 **Security First** - JWT authentication, input validation, SQL injection protection, and XSS prevention
+- 🐳 **Production Ready** - Docker containerization with health checks and graceful shutdown
 
 ---
 
-## 🎯 Quick Start (3 Steps)
+## 🎯 Quick Start (One Command!)
 
 ### Prerequisites
 - Docker & Docker Compose ([Install Docker](https://docs.docker.com/get-docker/))
 - At least ONE AI API key (see options below)
 
-### Option 1: Automated Setup (Recommended)
+### 🚀 Automated Setup (Recommended)
 
 ```bash
 # Clone the repository
 git clone https://github.com/your-username/enterprise-knowledge-assistant.git
 cd enterprise-knowledge-assistant
 
-# Run the one-command setup
-bash quick-start.sh
+# Run the one-command setup (installs everything, handles port conflicts)
+./setup-all.sh
 ```
 
-That's it! Visit **http://localhost:3000** 🎉
+That's it! The script will:
+- ✅ Check/install Docker, Python, Node.js
+- ✅ Kill processes blocking ports (3000, 8000, 5432, 6379)
+- ✅ Create .env file with secure SECRET_KEY
+- ✅ Build and start all Docker containers
+- ✅ Verify all services are healthy
+- ✅ Display access URLs and status
 
-### Option 2: Manual Setup
+Visit **http://localhost:3000** 🎉
+
+### Daily Usage
+
+```bash
+# Restart application (smart port cleanup + health checks)
+./run.sh
+
+# Clean restart (removes database & uploads)
+./run.sh --clean
+
+# Rebuild Docker images (after code changes)
+./run.sh --rebuild
+
+# Stop application
+docker-compose down
+```
+
+### Manual Setup (If you prefer)
 
 ```bash
 # 1. Clone the repository
@@ -737,43 +769,54 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 🙏 Acknowledgments
 
-- **OpenAI** - GPT models and API
+This project utilizes the following open-source technologies and services:
+
+- **OpenAI** - GPT models and embeddings API
 - **Anthropic** - Claude AI models
 - **Groq** - Fast inference infrastructure
-- **ChromaDB** - Vector database for embeddings
-- **FastAPI** - Modern Python web framework
-- **React** - UI library
-- **Tailwind CSS** - Styling framework
-- **Socket.IO** - Real-time communication
-- **PostgreSQL** - Reliable database
-- **Docker** - Containerization
+- **ChromaDB** - Vector database for semantic search
+- **FastAPI** - High-performance Python web framework
+- **React** - Modern UI library
+- **Tailwind CSS** - Utility-first CSS framework
+- **Socket.IO** - Real-time bidirectional communication
+- **PostgreSQL** - Advanced open-source database
+- **Redis** - In-memory data structure store
+- **Docker** - Application containerization platform
 
 ---
 
-## 📧 Support & Community
+## 📧 Support
 
-- **Documentation**: This README + inline code comments
-- **Issues**: [GitHub Issues](https://github.com/your-username/enterprise-knowledge-assistant/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/your-username/enterprise-knowledge-assistant/discussions)
-- **Email**: your-email@example.com
+For issues, questions, or feature requests, please use the GitHub Issues section.
+
+---
+
+**Enterprise Knowledge Assistant** - Transform your documents into an intelligent knowledge base
+
+*Developed with FastAPI, React, and AI Technology*
+
+**Version**: 1.0.0  
+**License**: MIT  
+**Last Updated**: January 2025
 
 ---
 
 ## 🎉 Quick Start Checklist
 
-Complete setup in under 10 minutes:
+Complete setup in under 5 minutes:
 
 - [ ] ✅ Docker and Docker Compose installed
 - [ ] ✅ Repository cloned
-- [ ] ✅ `.env` file created from `.env.example`
-- [ ] ✅ At least ONE AI API key added to `.env` (recommend Groq for testing - it's free!)
+- [ ] ✅ Run `./setup-all.sh` (handles everything automatically)
+- [ ] ✅ At least ONE AI API key added to `.env` (script prompts you)
 - [ ] ✅ Google OAuth configured (optional, can be done later)
-- [ ] ✅ Run `docker-compose up -d`
 - [ ] ✅ Visit http://localhost:3000
 - [ ] ✅ Create admin account (first user is auto-admin)
 - [ ] ✅ Upload first document to knowledge base
 - [ ] ✅ Ask first question in chat
 - [ ] ✅ Enjoy your Enterprise Knowledge Assistant! 🎊
+
+**Daily Usage**: Just run `./run.sh` to restart with automatic port cleanup!
 
 ---
 
@@ -870,7 +913,7 @@ This Enterprise Knowledge Assistant is perfect for:
 
 ---
 
-**Built with ❤️ using FastAPI, React, and AI**
+**Built with ❤️ using Modern Web Technologies and AI**
 
 *Last updated: January 2025*
 *Version: 1.0.0*
@@ -882,10 +925,10 @@ This Enterprise Knowledge Assistant is perfect for:
 ```bash
 git clone https://github.com/your-username/enterprise-knowledge-assistant.git
 cd enterprise-knowledge-assistant
-cp .env.example .env
-# Add your AI API key to .env
-docker-compose up -d
+./setup-all.sh
 # Visit http://localhost:3000
 ```
 
-**That's it! Your Enterprise Knowledge Assistant is now running!** 🎉
+**That's it!** The script handles everything - dependencies, ports, environment, and deployment.
+
+**Daily restarts**: `./run.sh` (smart port cleanup + health checks)

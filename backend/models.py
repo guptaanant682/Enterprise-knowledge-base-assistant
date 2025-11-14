@@ -24,7 +24,7 @@ class User(Base):
 
 class Document(Base):
     __tablename__ = "documents"
-    
+
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String, nullable=False)
     filename = Column(String, nullable=False)
@@ -35,23 +35,38 @@ class Document(Base):
     category = Column(String, default="other")
     doc_metadata = Column(JSON, nullable=True)
     uploaded_by = Column(Integer, ForeignKey("users.id"))
+    visibility = Column(String, default="shared")  # private, shared, public
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
-    
+
     # Relationships
     uploaded_by_user = relationship("User", back_populates="documents")
     embeddings = relationship("DocumentEmbedding", back_populates="document")
+    shared_with = relationship("DocumentShare", back_populates="document", cascade="all, delete-orphan")
+
+class DocumentShare(Base):
+    __tablename__ = "document_shares"
+
+    id = Column(Integer, primary_key=True, index=True)
+    document_id = Column(Integer, ForeignKey("documents.id", ondelete="CASCADE"), nullable=False)
+    shared_with_user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    permission = Column(String, default="view")  # view, edit (future)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # Relationships
+    document = relationship("Document", back_populates="shared_with")
+    user = relationship("User")
 
 class DocumentEmbedding(Base):
     __tablename__ = "document_embeddings"
-    
+
     id = Column(Integer, primary_key=True, index=True)
     document_id = Column(Integer, ForeignKey("documents.id"))
     chunk_text = Column(Text, nullable=False)
     chunk_index = Column(Integer, nullable=False)
     embedding_id = Column(String, nullable=False)  # Chroma ID
     created_at = Column(DateTime(timezone=True), server_default=func.now())
-    
+
     # Relationships
     document = relationship("Document", back_populates="embeddings")
 

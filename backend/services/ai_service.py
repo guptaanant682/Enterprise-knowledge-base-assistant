@@ -184,15 +184,32 @@ class AIService:
             return ""
 
         context_parts = []
-        for doc in relevant_docs[:5]:  # Limit to top 5 documents
-            title = doc.get('title', 'Untitled')
-            content = doc.get('content', '')
-
-            # Truncate content if too long
-            if len(content) > 1000:
-                content = content[:1000] + "..."
-
-            context_parts.append(f"Document: {title}\nContent: {content}\n")
+        seen_docs = set()
+        
+        # Group chunks by document ID and combine them
+        docs_by_id = {}
+        for doc in relevant_docs:
+            doc_id = doc.get('id')
+            if doc_id not in docs_by_id:
+                docs_by_id[doc_id] = {
+                    'title': doc.get('title', 'Untitled'),
+                    'chunks': [],
+                    'filename': doc.get('filename', ''),
+                    'category': doc.get('category', 'document')
+                }
+            docs_by_id[doc_id]['chunks'].append(doc.get('content', ''))
+        
+        # Build context from combined document chunks
+        for doc_id, doc_data in list(docs_by_id.items())[:3]:  # Limit to top 3 unique documents
+            title = doc_data['title']
+            # Combine all chunks for this document
+            combined_content = '\n'.join(doc_data['chunks'])
+            
+            # Allow more context per document (increase from 1000 to 4000 characters)
+            if len(combined_content) > 4000:
+                combined_content = combined_content[:4000] + "..."
+            
+            context_parts.append(f"=== Document: {title} ===\n{combined_content}\n")
 
         return "\n".join(context_parts)
 
@@ -222,14 +239,29 @@ Guidelines:
         return base_prompt
 
     def _extract_sources(self, relevant_docs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-        """Extract source information from relevant documents"""
+        """Extract source information from relevant documents (deduplicated by document ID)"""
         sources = []
-        for doc in relevant_docs[:3]:  # Limit to top 3 sources
+        seen_docs = set()
+
+        for doc in relevant_docs:
+            doc_id = doc.get('id')
+            # Skip if we've already added this document
+            if doc_id in seen_docs:
+                continue
+
+            seen_docs.add(doc_id)
             sources.append({
+                "id": doc_id,
                 "title": doc.get('title', 'Untitled'),
+                "filename": doc.get('filename', ''),
                 "type": doc.get('category', 'document'),
                 "relevance": doc.get('relevance_score', 0.0)
             })
+
+            # Stop after getting 3 unique documents
+            if len(sources) >= 3:
+                break
+
         return sources
 
     async def generate_summary(self, text: str) -> str:

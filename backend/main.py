@@ -8,7 +8,7 @@ import os
 
 from database import engine, Base
 from config import settings
-from routers import auth, chat, knowledge, dashboard, admin
+from routers import auth, chat, knowledge, dashboard, admin, websocket
 from auth_utils import get_current_user
 from models import User
 
@@ -70,6 +70,7 @@ app.include_router(chat.router, prefix="/api/chat", tags=["Chat"])
 app.include_router(knowledge.router, prefix="/api/knowledge", tags=["Knowledge Base"])
 app.include_router(dashboard.router, prefix="/api/dashboard", tags=["Dashboard"])
 app.include_router(admin.router, prefix="/api/admin", tags=["Admin"])
+app.include_router(websocket.router, prefix="/api", tags=["WebSocket"])
 
 # Socket.IO events
 @sio.event

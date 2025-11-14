@@ -76,38 +76,56 @@ class KnowledgeService:
             raise e
     
     async def search_documents(
-        self, 
-        query: str, 
+        self,
+        query: str,
         limit: int = 10,
-        category_filter: Optional[str] = None
+        category_filter: Optional[str] = None,
+        department_filter: Optional[str] = None
     ) -> List[Dict[str, Any]]:
-        """Search for relevant documents using vector similarity"""
+        """Search for relevant documents using vector similarity with department filtering"""
         try:
             # Prepare where clause for filtering
             where_clause = {}
             if category_filter and category_filter != "all":
                 where_clause["category"] = category_filter
-            
-            # Search in ChromaDB
+
+            # Search in ChromaDB with higher limit to get more chunks
             results = self.collection.query(
                 query_texts=[query],
-                n_results=limit,
+                n_results=limit * 3,  # Get more chunks to ensure we have enough unique documents after department filtering
                 where=where_clause if where_clause else None
             )
-            
-            # Process results
+
+            # Process results and deduplicate by document_id
             documents = []
+            seen_doc_ids = set()
+
             if results['documents'] and results['documents'][0]:
                 for i, doc_text in enumerate(results['documents'][0]):
                     metadata = results['metadatas'][0][i]
                     distance = results['distances'][0][i] if results['distances'] else 0
-                    
-                    # Get document from database
-                    document = self.db.query(Document).filter(
-                        Document.id == metadata['document_id']
+                    document_id = metadata['document_id']
+
+                    # Skip if we've already added this document
+                    if document_id in seen_doc_ids:
+                        continue
+
+                    # Get document from database with uploader info for department filtering
+                    from models import User
+                    document = self.db.query(Document).join(
+                        User, Document.uploaded_by == User.id
+                    ).filter(
+                        Document.id == document_id
                     ).first()
-                    
+
                     if document:
+                        # Apply department filter if specified
+                        if department_filter:
+                            uploader = self.db.query(User).filter(User.id == document.uploaded_by).first()
+                            if uploader and uploader.department != department_filter:
+                                continue
+
+                        seen_doc_ids.add(document_id)
                         documents.append({
                             "id": document.id,
                             "title": document.title,
@@ -117,9 +135,13 @@ class KnowledgeService:
                             "chunk_index": metadata.get('chunk_index', 0),
                             "filename": document.filename
                         })
-            
+
+                        # Stop when we have enough unique documents
+                        if len(documents) >= limit:
+                            break
+
             return documents
-            
+
         except Exception as e:
             print(f"Error searching documents: {e}")
             return []

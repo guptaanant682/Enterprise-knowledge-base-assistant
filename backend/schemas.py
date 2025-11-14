@@ -58,6 +58,7 @@ class DocumentUpdate(BaseModel):
     title: Optional[str] = None
     category: Optional[str] = None
     summary: Optional[str] = None
+    visibility: Optional[str] = None
 
 class Document(DocumentBase):
     id: int
@@ -65,8 +66,13 @@ class Document(DocumentBase):
     file_size: int
     summary: Optional[str] = None
     uploaded_by: Optional[int] = None
+    visibility: str = "shared"
     created_at: datetime
-    
+    # Uploader information
+    uploader_name: Optional[str] = None
+    uploader_department: Optional[str] = None
+    uploader_email: Optional[str] = None
+
     class Config:
         from_attributes = True
 
@@ -162,3 +168,21 @@ class SearchResponse(BaseModel):
     results: List[DocumentSearchResult]
     total_results: int
     search_time: float
+
+# Document Sharing Schemas
+class DocumentShareCreate(BaseModel):
+    user_ids: List[int]
+
+class DocumentShareResponse(BaseModel):
+    id: int
+    document_id: int
+    shared_with_user_id: int
+    permission: str
+    created_at: datetime
+    user: User
+
+    class Config:
+        from_attributes = True
+
+class DocumentVisibilityUpdate(BaseModel):
+    visibility: str  # private, shared, public

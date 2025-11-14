@@ -81,8 +81,7 @@ export const AuthProvider = ({ children }) => {
       setUser(userData)
       setIsAuthenticated(true)
       
-      toast.success('Google login successful!')
-      return { success: true }
+      return { success: true, user: userData }
     } catch (error) {
       const message = error.response?.data?.detail || 'Google login failed'
       toast.error(message)

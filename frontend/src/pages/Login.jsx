@@ -3,6 +3,8 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { Eye, EyeOff, Mail, Lock, User, Building } from 'lucide-react'
 import toast from 'react-hot-toast'
+import DepartmentModal from '../components/DepartmentModal'
+import axios from '../api/axios'
 
 const Login = () => {
   const [isLogin, setIsLogin] = useState(true)
@@ -16,8 +18,10 @@ const Login = () => {
   const [loading, setLoading] = useState(false)
   const googleButtonRef = useRef(null)
   const navigate = useNavigate()
+  const [showDepartmentModal, setShowDepartmentModal] = useState(false)
+  const [tempUserInfo, setTempUserInfo] = useState(null)
 
-  const { login, register, isAuthenticated, loginWithGoogle } = useAuth()
+  const { login, register, isAuthenticated, loginWithGoogle, user } = useAuth()
 
   // Redirect if already authenticated
   if (isAuthenticated) {
@@ -117,18 +121,59 @@ const Login = () => {
       const result = await loginWithGoogle(response.credential)
 
       if (result.success) {
-        console.log('✅ Google login successful')
+        console.log('✅ Google login successful', result)
+        
+        // Check if user has a department
+        if (!result.user?.department) {
+          console.log('⚠️ User needs to select department')
+          setTempUserInfo(result.user)
+          setShowDepartmentModal(true)
+          setLoading(false)
+          return
+        }
+        
+        // Navigate using React Router after short delay to ensure state is set
         toast.success('Welcome!')
-        navigate('/dashboard', { replace: true })
+        setTimeout(() => {
+          navigate('/dashboard', { replace: true })
+        }, 100)
       } else {
         toast.error(result.error || 'Google login failed')
+        setLoading(false)
       }
     } catch (error) {
       console.error('❌ Google login error:', error)
       toast.error('Google login failed')
-    } finally {
       setLoading(false)
     }
+  }
+
+  const handleDepartmentSubmit = async (department) => {
+    try {
+      await axios.put('/api/auth/me/department', null, {
+        params: { department }
+      })
+      
+      setShowDepartmentModal(false)
+      setTempUserInfo(null)
+      toast.success('Welcome! Your profile is complete.')
+      
+      // Navigate using React Router after short delay
+      setTimeout(() => {
+        navigate('/dashboard', { replace: true })
+      }, 100)
+    } catch (error) {
+      console.error('Error updating department:', error)
+      toast.error('Failed to update department')
+      throw error
+    }
+  }
+
+  const handleDepartmentModalClose = () => {
+    setShowDepartmentModal(false)
+    setTempUserInfo(null)
+    // Logout the user since they didn't complete profile
+    window.location.reload()
   }
 
   const departments = [
@@ -303,6 +348,14 @@ const Login = () => {
             </button>
           </div>
         </form>
+
+        {/* Department Selection Modal */}
+        <DepartmentModal
+          isOpen={showDepartmentModal}
+          onClose={handleDepartmentModalClose}
+          onSubmit={handleDepartmentSubmit}
+          userInfo={tempUserInfo}
+        />
       </div>
     </div>
   )
